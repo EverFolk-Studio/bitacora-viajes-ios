@@ -22,5 +22,5 @@ Since all data is held locally on your iOS device within the application sandbox
 ## 4. Legal, Contact & DMCA
 - **Company:** EverFolk Studio
 - **General & Privacy Contact:** [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es)
-- **DMCA / Copyright Notices:** [contact@everfolkstudio.es](mailto:contact@everfolkstudio.es)
+- **DMCA / Copyright Notices:** [copyright@everfolkstudio.es](mailto:copyright@everfolkstudio.es)
 - **Source Repository:** [https://github.com/EverFolk-Studio/bitacora-viajes-ios](https://github.com/EverFolk-Studio/bitacora-viajes-ios)
