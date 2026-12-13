@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora de Viajes iOS — Crónica en Pareja, Numismática 3D y Gastos</title>
+  <meta name="description" content="Aplicación iOS nativa en Swift 6, offline-first, para crónicas de viaje en pareja, gabinete numismático 3D a 120 FPS, gastos multidivisa y backups cifrados AES-256-GCM." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none';" />
+  <link rel="canonical" href="https://everfolk-studio.github.io/bitacora-viajes-ios/" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+
+  <!-- Open Graph & Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://everfolk-studio.github.io/bitacora-viajes-ios/" />
+  <meta property="og:title" content="Bitácora de Viajes iOS — Crónica en Pareja y Numismática 3D" />
+  <meta property="og:description" content="App iOS nativa en Swift 6, offline-first, con gabinete numismático 3D a 120 FPS, reparto de gastos multidivisa y backups cifrados AES-256-GCM." />
+  <meta property="og:image" content="https://everfolk-studio.github.io/bitacora-viajes-ios/assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bitácora de Viajes iOS" />
+  <meta name="twitter:description" content="Crónicas de viaje en pareja, gabinete numismático 3D y gastos offline-first." />
+  <meta name="twitter:image" content="https://everfolk-studio.github.io/bitacora-viajes-ios/assets/og-cover.png" />
+
+  <style>
+    :root {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-soft: rgba(15, 23, 42, 0.65);
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --amber: #f59e0b;
+      --amber-light: #fcd34d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(12px);
+    }
+    .nav-bar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.35); }
+    nav { display: none; gap: 24px; font-size: 14px; color: var(--muted); }
+    nav a:hover { color: #fff; }
+    .btn-gh {
+      padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: #1e293b; border: 1px solid #334155; color: var(--text);
+    }
+    .btn-gh:hover { background: #334155; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(ellipse at top right, rgba(245, 158, 11, 0.13), transparent 55%);
+    }
+    .hero-grid { display: grid; gap: 48px; padding: 72px 0; align-items: center; }
+    .pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--amber-light); font-size: 12px; font-weight: 600; margin-bottom: 20px;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 18px; }
+    .lead { font-size: 17px; color: var(--muted); max-width: 620px; margin-bottom: 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      padding: 11px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      background: var(--amber); color: #020617;
+    }
+    .btn-primary:hover { background: #fbbf24; }
+    .btn-secondary {
+      padding: 11px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      background: var(--surface); border: 1px solid #334155; color: var(--text);
+    }
+    .btn-secondary:hover { background: #1e293b; }
+
+    /* Hero Card */
+    .preview-panel {
+      border-radius: 18px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5); overflow: hidden;
+    }
+    .panel-top {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; background: var(--surface);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .panel-tag { font-size: 11px; color: var(--subtle); font-family: ui-monospace, monospace; }
+    .panel-body { padding: 20px; display: grid; gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .kpi { padding: 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); font-weight: 600; }
+    .kpi-val { font-size: 19px; font-weight: 700; margin-top: 4px; }
+    .kpi-amber { color: var(--amber-light); }
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; border-radius: 12px; background: rgba(2, 6, 23, 0.7); border: 1px solid var(--border); font-size: 12px;
+    }
+    .row-title { font-weight: 600; color: #e2e8f0; }
+    .row-sub { color: var(--subtle); margin-top: 2px; }
+    .badge { padding: 4px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+    .badge-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber-light); }
+    .badge-slate { background: #1e293b; color: #cbd5e1; font-family: ui-monospace, monospace; }
+
+    /* Sections */
+    section.block { padding: 72px 0; border-bottom: 1px solid var(--border); }
+    .sec-head { margin-bottom: 40px; }
+    .sec-head.center { text-align: center; }
+    h2 { font-size: clamp(1.5rem, 2.5vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; }
+    .sec-sub { color: var(--muted); margin-top: 8px; font-size: 15px; }
+
+    /* Screenshots */
+    .shots-grid { display: grid; gap: 28px; max-width: 820px; margin: 0 auto; }
+    .shot-card {
+      padding: 20px; border-radius: 22px; background: var(--surface-soft);
+      border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .shot-card img { width: 250px; height: auto; border-radius: 16px; border: 1px solid rgba(51, 65, 85, 0.8); box-shadow: 0 20px 35px rgba(0, 0, 0, 0.45); }
+    .shot-card h3 { margin-top: 18px; font-size: 16px; font-weight: 600; }
+    .shot-card p { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+    /* Features */
+    .features-grid { display: grid; gap: 20px; }
+    .feat-card { padding: 24px; border-radius: 16px; background: var(--surface-soft); border: 1px solid var(--border); }
+    .feat-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .feat-card p { font-size: 14px; color: var(--muted); }
+
+    /* Security */
+    .sec-band { background: rgba(15, 23, 42, 0.35); border-bottom: 1px solid var(--border); padding: 64px 0; }
+    .sec-grid { display: grid; gap: 36px; align-items: center; }
+    .check-list { list-style: none; display: grid; gap: 14px; font-size: 14px; color: #cbd5e1; }
+    .check-list li { display: flex; align-items: flex-start; gap: 10px; }
+    .check-icon { color: var(--amber); font-weight: 700; }
+    .inline-code { background: #1e293b; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #f8fafc; }
+
+    /* Build */
+    .build-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+    .copy-btn {
+      padding: 8px 14px; border-radius: 8px; background: #1e293b; border: 1px solid #334155;
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+    pre.cmd-box {
+      padding: 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
+      overflow-x: auto; font-size: 13px; color: var(--amber-light); line-height: 1.65;
+    }
+
+    /* Footer */
+    footer { padding: 36px 24px; text-align: center; font-size: 12px; color: var(--subtle); }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-top: 10px; }
+    .footer-links a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .footer-links a:hover { color: #fff; }
+
+    @media (min-width: 640px) {
+      nav { display: flex; }
+      .shots-grid { grid-template-columns: 1fr 1fr; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 960px) {
+      .hero-grid { grid-template-columns: 1.35fr 1fr; }
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+      .sec-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a href="#" class="brand">
+        <img src="assets/icon-192.png" alt="Icono Bitácora de Viajes" width="32" height="32" />
+        <span>Bitácora de Viajes</span>
+      </a>
+      <nav>
+        <a href="#capturas">Capturas</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#seguridad">Seguridad</a>
+        <a href="#compilar">Compilar</a>
+      </nav>
+      <a href="https://github.com/EverFolk-Studio/bitacora-viajes-ios" target="_blank" rel="noreferrer" class="btn-gh">
+        Ver en GitHub
+      </a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Swift 6 · SwiftData Offline-First · Metal 120Hz · AppSec Hardened</span>
+        <h1>Crónicas de viaje en pareja, gabinete numismático 3D y gastos offline-first.</h1>
+        <p class="lead">
+          Documenta expediciones a dos voces, escanea monedas y billetes con Vision y CoreImage en rotación 3D a 120 FPS, reparte gastos multidivisa con Swift Charts y protege tu bóveda con AES-256-GCM y Face ID.
+        </p>
+        <div class="actions">
+          <a href="#compilar" class="btn-primary">Compilar en Xcode</a>
+          <a href="#capturas" class="btn-secondary">Ver capturas</a>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="panel-top">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="panel-tag">v1.0.2 · 14/14 Tests Passing</span>
+        </div>
+        <div class="panel-body">
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-label">Gabinete 3D</div>
+              <div class="kpi-val">120 FPS</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Bóveda</div>
+              <div class="kpi-val kpi-amber">AES-256-GCM</div>
+            </div>
+          </div>
+          <div class="row-item">
+            <div>
+              <div class="row-title">Escáner Vision + CoreImage</div>
+              <div class="row-sub">Aislamiento automático de monedas</div>
+            </div>
+            <span class="badge badge-amber">On-Device</span>
+          </div>
+          <div class="row-item">
+            <div>
+              <div class="row-title">Keychain &amp; Privacy Curtain</div>
+              <div class="row-sub">WhenUnlockedThisDeviceOnly</div>
+            </div>
+            <span class="badge badge-slate">iOS 17+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capturas" class="block">
+    <div class="container">
+      <div class="sec-head center">
+        <h2>Vista previa de la interfaz</h2>
+        <p class="sec-sub">Capturas generadas con datos demo integrados (sin datos personales).</p>
+      </div>
+      <div class="shots-grid">
+        <div class="shot-card">
+          <img src="assets/expeditions_preview.webp" alt="Cuaderno de Viajes" width="250" height="541" loading="lazy" />
+          <h3>Cuaderno de Expediciones</h3>
+          <p>Filtros por estado, clima histórico Open-Meteo y resumen de días y gastos.</p>
+        </div>
+        <div class="shot-card">
+          <img src="assets/cabinet_preview.webp" alt="Gabinete Numismático 3D" width="250" height="541" loading="lazy" />
+          <h3>Gabinete Numismático 3D</h3>
+          <p>Tarjetas reversibles a 120 FPS y progreso por cono monetario oficial.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="funciones" class="block">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Diseñada para viajar sin cobertura</h2>
+        <p class="sec-sub">Autonomía 100 % offline con SwiftData local, caché de imágenes en RAM y exportación editorial.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card">
+          <h3>Crónicas a Dos Voces</h3>
+          <p>Diario simultáneo con el punto de vista de ambos viajeros, línea temporal, clima e hitos diarios.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Gabinete Numismático 3D</h3>
+          <p>Tarjetas giratorias 180° aceleradas por Metal y recorte inteligente de monedas mediante Vision.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Gastos y Gráficos Nativo</h3>
+          <p>Liquidación automática 50/50 multidivisa con tipo de cambio personalizable y gráficos Swift Charts.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Libro PDF Editorial</h3>
+          <p>Exporta cada expedición en un libro PDF imprimible mediante PDFKit con portada, crónicas y piezas.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Live Activities &amp; Siri</h3>
+          <p>Seguimiento en Dynamic Island con ActivityKit y atajos rápidos con AppIntents.</p>
+        </div>
+        <div class="feat-card">
+          <h3>Backup Cifrado AES-256</h3>
+          <p>Exporta viajes, crónicas, piezas y gastos en JSON o protegidos con contraseña (HKDF-SHA256).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seguridad" class="sec-band">
+    <div class="container sec-grid">
+      <div>
+        <h2>Privacidad y seguridad por hardware</h2>
+        <p class="sec-sub">Cero analíticas, cero rastreadores, sesiones HTTP efímeras y protección biométrica endurecida mediante Face ID / Touch ID.</p>
+      </div>
+      <ul class="check-list">
+        <li><span class="check-icon">✓</span><span>Credenciales y flag biométrico en Keychain con <code class="inline-code">WhenUnlockedThisDeviceOnly</code>.</span></li>
+        <li><span class="check-icon">✓</span><span>Bloqueo biométrico con cooldown progresivo y cortina de privacidad en App Switcher (<code class="inline-code">.inactive</code>).</span></li>
+        <li><span class="check-icon">✓</span><span>Backups cifrados <code class="inline-code">AES-256-GCM</code>, <code class="inline-code">PrivacyInfo.xcprivacy</code> y 14 tests en Swift Testing.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="compilar" class="block" style="border-bottom: none;">
+    <div class="container">
+      <div class="build-head">
+        <div>
+          <h2>Compilar en local con Xcode</h2>
+          <p class="sec-sub">Clona el repositorio, genera el proyecto con XcodeGen y ejecuta los tests.</p>
+        </div>
+        <button id="copy-btn" class="copy-btn" onclick="copyCmd()">Copiar comando</button>
+      </div>
+      <pre id="build-cmd" class="cmd-box">git clone https://github.com/EverFolk-Studio/bitacora-viajes-ios.git
+cd bitacora-viajes-ios
+xcodegen generate
+open BitacoraViajes.xcodeproj</pre>
+    </div>
+  </section>
+
+  <footer>
+    <div>EverFolk Studio · Bitácora de Viajes iOS · Swift 6 + SwiftData + Metal</div>
+    <div class="footer-links">
+      <a href="https://github.com/EverFolk-Studio/bitacora-viajes-ios/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Política de Privacidad</a>
+      <a href="https://github.com/EverFolk-Studio/bitacora-viajes-ios/blob/main/LICENSE" target="_blank" rel="noreferrer">Licencia MIT</a>
+      <a href="mailto:contact@everfolkstudio.es">Contacto &amp; DMCA</a>
+      <a href="https://github.com/EverFolk-Studio/bitacora-viajes-ios" target="_blank" rel="noreferrer">Repositorio GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    function copyCmd() {
+      const text = document.getElementById('build-cmd').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar comando'; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
