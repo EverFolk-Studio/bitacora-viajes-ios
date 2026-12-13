@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="https://raw.githubusercontent.com/EverFolk-Studio/bitacora-viajes-ios/main/assets/banner.png" alt="bitacora-viajes-ios" width="100%" />
+</div>
+
+<div align="center">
   <img src="BitacoraViajes/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png" width="112" height="112" alt="Bitácora de Viajes App Icon" />
   <h1>Bitácora de Viajes</h1>
   <p><strong>Offline-first native iOS expedition journal, 3D numismatic cabinet, and multicurrency expense splitter for couples.</strong></p>
