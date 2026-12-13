@@ -38,16 +38,29 @@ public struct TripDetailView: View {
                 // Trip Header Banner
                 headerBanner
 
-                // Segment Control
-                Picker("Pestañas", selection: $selectedTab) {
-                    Text("Crónica").tag(0)
-                    Text("Numismática").tag(1)
-                    Text("Vitrina").tag(2)
-                    Text("Gastos").tag(3)
-                    Text("Detalles").tag(4)
+                // Section Selector (scrollable pills prevent label truncation across Dynamic Type)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(["Crónica", "Numismática", "Vitrina", "Gastos", "Detalles"].enumerated()), id: \.offset) { index, label in
+                            let isSelected = selectedTab == index
+                            Button {
+                                dependencies.haptics.impact(.light)
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    selectedTab = index
+                                }
+                            } label: {
+                                Text(label)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .background(isSelected ? Color.amberAccent : Color(uiColor: .secondarySystemGroupedBackground))
+                                    .foregroundStyle(isSelected ? .black : .primary)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
 
                 // Tab Content
                 switch selectedTab {

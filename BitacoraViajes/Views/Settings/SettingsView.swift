@@ -59,7 +59,7 @@ public struct SettingsView: View {
                 }
 
                 Section("Copia de Seguridad y Bóveda") {
-                    SecureField("Contraseña para backup cifrado (mín. 6 caracteres)", text: $backupPassword)
+                    SecureField("Contraseña cifrada (mín. 6 car.)", text: $backupPassword)
                         .onChange(of: backupPassword) { _, newValue in
                             encryptedBackupFile = dependencies.vaultBackup.exportEncryptedVault(trips: allTrips, password: newValue)
                         }

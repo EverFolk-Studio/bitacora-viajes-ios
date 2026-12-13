@@ -47,7 +47,7 @@ public struct TripsListView: View {
                 TripDetailView(trip: trip)
             }
             .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Cuaderno de Viajes")
+            .navigationTitle("Mis Viajes")
             .searchable(text: $viewModel.searchText, prompt: "Buscar viaje, ciudad o país...")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
